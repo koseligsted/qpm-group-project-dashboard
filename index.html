@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QPM Research Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e17;
+  --surface: #111827;
+  --surface2: #1a2235;
+  --surface3: #222d42;
+  --border: #2a3550;
+  --border2: #3a4a6a;
+  --text: #e2e8f0;
+  --muted: #8896b3;
+  --accent: #6c8fff;
+  --teal: #2dd4bf;
+  --red: #f87171;
+  --amber: #fbbf24;
+  --green: #4ade80;
+  --coral: #fb7185;
+  --purple: #a78bfa;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mono { font-family: 'JetBrains Mono', monospace; }
+
+/* ─── HEADER ─── */
+.header {
+  background: linear-gradient(135deg, var(--surface) 0%, var(--bg) 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 28px 32px 20px;
+}
+.header-row { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; flex-wrap: wrap; }
+.header h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+.header .subtitle { color: var(--muted); font-size: 13px; margin: 6px 0 18px; line-height: 1.5; }
+
+.badge {
+  display: inline-block; padding: 2px 10px; border-radius: 999px;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;
+}
+.badge-accent { background: rgba(108,143,255,.12); color: var(--accent); }
+.badge-teal { background: rgba(45,212,191,.12); color: var(--teal); }
+.badge-red { background: rgba(248,113,113,.12); color: var(--red); }
+.badge-amber { background: rgba(251,191,36,.12); color: var(--amber); }
+.badge-green { background: rgba(74,222,128,.12); color: var(--green); }
+.badge-purple { background: rgba(167,139,250,.12); color: var(--purple); }
+.badge-coral { background: rgba(251,113,133,.12); color: var(--coral); }
+
+/* ─── TABS ─── */
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.tab {
+  padding: 8px 20px; border-radius: 8px; border: none; cursor: pointer;
+  font-size: 13px; font-weight: 600; font-family: 'DM Sans', sans-serif;
+  background: transparent; color: var(--muted); transition: all 0.2s;
+}
+.tab:hover { color: var(--text); }
+.tab.active { background: rgba(108,143,255,.14); color: var(--accent); }
+
+/* ─── LAYOUT ─── */
+.content { padding: 24px 32px; max-width: 1100px; }
+.panel { display: none; }
+.panel.active { display: block; animation: fadeIn 0.25s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 24px; margin-bottom: 20px;
+}
+
+.flex { display: flex; gap: 14px; flex-wrap: wrap; }
+.flex-col { display: flex; flex-direction: column; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+
+/* ─── STAT BOXES ─── */
+.stat-box {
+  background: var(--surface2); border-radius: 10px; padding: 16px 20px;
+  flex: 1; min-width: 140;
+}
+.stat-box .label { font-size: 11px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
+.stat-box .value { font-size: 24px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+.stat-box .sub { font-size: 12px; margin-top: 2px; }
+.stat-box.bl-accent { border-left: 3px solid var(--accent); }
+.stat-box.bl-red { border-left: 3px solid var(--red); }
+.stat-box.bl-teal { border-left: 3px solid var(--teal); }
+.stat-box.bl-green { border-left: 3px solid var(--green); }
+.stat-box.bl-muted { border-left: 3px solid var(--muted); }
+.stat-box.bl-purple { border-left: 3px solid var(--purple); }
+.stat-box.bl-amber { border-left: 3px solid var(--amber); }
+
+/* ─── SECTION TITLE ─── */
+.section-title { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; margin-top: 8px; }
+.section-title h2 { font-size: 20px; font-weight: 700; }
+
+/* ─── TABLES ─── */
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead th {
+  text-align: center; padding: 8px 12px; color: var(--muted);
+  font-weight: 600; font-size: 11px; text-transform: uppercase;
+  letter-spacing: 0.06em; border-bottom: 1px solid var(--border);
+}
+thead th:first-child { text-align: left; }
+tbody td { padding: 10px 12px; border-bottom: 1px solid rgba(42,53,80,.3); }
+tbody td:first-child { font-weight: 600; }
+.text-right { text-align: right; }
+.text-center { text-align: center; }
+
+.decision-badge {
+  display: inline-block; padding: 2px 10px; border-radius: 999px;
+  font-size: 11px; font-weight: 700;
+}
+.decision-pass { background: rgba(74,222,128,.14); color: var(--green); }
+.decision-reject { background: rgba(248,113,113,.14); color: var(--red); }
+
+/* ─── PIPELINE ─── */
+.pipeline { display: flex; gap: 0; overflow-x: auto; }
+.pipe-step { flex: 1; min-width: 130; padding-right: 20px; }
+.pipe-step:last-child { padding-right: 0; }
+.pipe-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.pipe-num {
+  width: 32px; height: 32px; border-radius: 8px; display: flex;
+  align-items: center; justify-content: center; font-size: 12px;
+  font-weight: 700; font-family: 'JetBrains Mono', monospace; flex-shrink: 0;
+}
+.pipe-line { flex: 1; height: 2px; background: var(--border); }
+.pipe-step .pipe-label { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+.pipe-step .pipe-desc { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+/* ─── CALLOUT ─── */
+.callout {
+  border-radius: 12px; padding: 20px 24px; margin-bottom: 20px;
+}
+.callout-amber { background: rgba(251,191,36,.05); border: 1px solid rgba(251,191,36,.15); border-left: 3px solid var(--amber); }
+.callout-teal { background: rgba(45,212,191,.05); border: 1px solid rgba(45,212,191,.15); border-left: 3px solid var(--teal); }
+.callout .callout-label { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+.callout .callout-body { font-size: 14px; line-height: 1.7; }
+
+/* ─── ASSET CARDS ─── */
+.asset-cards { display: flex; gap: 12px; flex-wrap: wrap; }
+.asset-card {
+  flex: 1; min-width: 150; background: var(--surface2);
+  border-radius: 10px; padding: 14px 16px;
+}
+.asset-card .asset-row { display: flex; justify-content: space-between; align-items: baseline; }
+.asset-card .asset-ticker { font-weight: 700; font-size: 16px; font-family: 'JetBrains Mono', monospace; }
+.asset-card .asset-weight { font-size: 14px; font-weight: 700; }
+.asset-card .asset-label { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+/* ─── HEATMAP ─── */
+.heatmap-wrap { display: flex; gap: 32px; flex-wrap: wrap; align-items: flex-start; }
+.heatmap-notes { flex: 1; min-width: 200; font-size: 13px; color: var(--muted); line-height: 1.7; }
+.heatmap-notes .note { margin-bottom: 10px; }
+.heatmap-grid { display: inline-block; }
+.hm-row { display: flex; align-items: center; margin-top: 3px; }
+.hm-label { width: 40px; text-align: right; font-size: 11px; color: var(--muted); font-weight: 600; padding-right: 8px; }
+.hm-col-labels { display: flex; margin-left: 43px; }
+.hm-col-label { width: 52px; text-align: center; font-size: 11px; color: var(--muted); font-weight: 600; margin-right: 3px; }
+.hm-cell {
+  width: 52px; height: 52px; border-radius: 6px; margin-right: 3px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600; font-family: 'JetBrains Mono', monospace;
+}
+
+/* ─── CHART CONTAINER ─── */
+.chart-title { font-size: 14px; font-weight: 700; margin-bottom: 16px; }
+.chart-wrap { position: relative; width: 100%; }
+.chart-wrap canvas { width: 100% !important; }
+.chart-legend { display: flex; gap: 20px; margin-top: 12px; justify-content: center; }
+.chart-legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.chart-legend-swatch { width: 12px; height: 12px; border-radius: 3px; }
+
+/* ─── REGIME CARDS ─── */
+.regime-card { border-radius: 12px; padding: 18px 20px; }
+.regime-card .regime-label { font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+.regime-card .regime-body { font-size: 13px; color: var(--muted); line-height: 1.6; }
+.bt-red { border-top: 3px solid var(--red); }
+.bt-amber { border-top: 3px solid var(--amber); }
+.bt-green { border-top: 3px solid var(--green); }
+
+/* ─── LIMITATION ITEMS ─── */
+.limit-item { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
+.limit-item:last-child { margin-bottom: 0; }
+.limit-bar { width: 4px; min-height: 40px; border-radius: 2px; margin-top: 2px; flex-shrink: 0; }
+.limit-item .limit-title { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+.limit-item .limit-desc { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+/* ─── CONFIG GRID ─── */
+.config-row {
+  display: flex; justify-content: space-between; padding: 8px 0;
+  border-bottom: 1px solid rgba(42,53,80,.3);
+}
+.config-row .ck { color: var(--muted); font-size: 12px; }
+.config-row .cv { font-size: 13px; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+
+/* ─── FOOTER ─── */
+.footer {
+  margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 11px; color: var(--muted);
+}
+
+/* ─── HIGHLIGHTED ROW ─── */
+.row-highlight { background: rgba(45,212,191,.05); }
+
+@media (max-width: 700px) {
+  .header { padding: 20px 16px 16px; }
+  .content { padding: 16px; }
+  .header h1 { font-size: 20px; }
+  .stat-box .value { font-size: 18px; }
+  .pipeline { flex-direction: column; gap: 10px; }
+  .pipe-step { padding-right: 0; }
+  .pipe-line { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════ HEADER ═══ -->
+<div class="header">
+  <div class="header-row">
+    <h1>QPM Research Dashboard</h1>
+    <span class="badge badge-teal">Gaussian Copula</span>
+  </div>
+  <p class="subtitle">ARIMA-GARCH Monte Carlo with Gaussian Copula — Tail Risk Estimation &amp; Backtesting</p>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('overview')">Overview</button>
+    <button class="tab" onclick="switchTab('insample')">In-Sample Results</button>
+    <button class="tab" onclick="switchTab('backtest')">Backtesting</button>
+    <button class="tab" onclick="switchTab('strategy')">Trading Strategy</button>
+    <button class="tab" onclick="switchTab('model')">Model Details</button>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ═══════════════════════════════════════════ OVERVIEW TAB ═══ -->
+<div id="panel-overview" class="panel active">
+
+  <div class="flex" style="margin-bottom:28px">
+    <div class="stat-box bl-accent"><div class="label">Portfolio Value</div><div class="value">$118.21</div><div class="sub" style="color:var(--accent)">5-asset allocation</div></div>
+    <div class="stat-box bl-red"><div class="label">95% CVaR (Copula)</div><div class="value">$5.09</div><div class="sub" style="color:var(--red)">+14.4% vs Independent</div></div>
+    <div class="stat-box bl-teal"><div class="label">OOS Violation Gap</div><div class="value">−23</div><div class="sub" style="color:var(--teal)">132 vs 155 violations</div></div>
+    <div class="stat-box bl-green"><div class="label">Christoffersen</div><div class="value">PASS</div><div class="sub" style="color:var(--green)">Copula only (p = 0.077)</div></div>
+  </div>
+
+  <div class="section-title"><h2>Modeling Pipeline</h2><span class="badge badge-accent">pipeline</span></div>
+  <div class="card">
+    <div class="pipeline">
+      <div class="pipe-step"><div class="pipe-head"><div class="pipe-num" style="background:rgba(108,143,255,.12);color:var(--accent)">01</div><div class="pipe-line"></div></div><div class="pipe-label">ARIMA</div><div class="pipe-desc">Conditional mean (auto-select by AIC)</div></div>
+      <div class="pipe-step"><div class="pipe-head"><div class="pipe-num" style="background:rgba(167,139,250,.12);color:var(--purple)">02</div><div class="pipe-line"></div></div><div class="pipe-label">GARCH(1,1)</div><div class="pipe-desc">Conditional volatility on ARIMA residuals</div></div>
+      <div class="pipe-step"><div class="pipe-head"><div class="pipe-num" style="background:rgba(45,212,191,.12);color:var(--teal)">03</div><div class="pipe-line"></div></div><div class="pipe-label">PIT</div><div class="pipe-desc">Rank transform → Uniform(0,1) marginals</div></div>
+      <div class="pipe-step"><div class="pipe-head"><div class="pipe-num" style="background:rgba(251,191,36,.12);color:var(--amber)">04</div><div class="pipe-line"></div></div><div class="pipe-label">Gaussian Copula</div><div class="pipe-desc">Φ⁻¹(U), correlation matrix, Cholesky</div></div>
+      <div class="pipe-step"><div class="pipe-head"><div class="pipe-num" style="background:rgba(251,113,133,.12);color:var(--coral)">05</div><div class="pipe-line"></div></div><div class="pipe-label">Monte Carlo</div><div class="pipe-desc">10,000 correlated return paths × 21 days</div></div>
+      <div class="pipe-step"><div class="pipe-head"><div class="pipe-num" style="background:rgba(248,113,113,.12);color:var(--red)">06</div></div><div class="pipe-label">VaR / CVaR</div><div class="pipe-desc">Risk metrics from P&L distribution</div></div>
+    </div>
+  </div>
+
+  <div class="callout callout-amber">
+    <div class="callout-label" style="color:var(--amber)">Research Question</div>
+    <div class="callout-body">Does modeling cross-asset dependence via a Gaussian copula produce materially different tail risk estimates (VaR and CVaR) compared to naive independent simulation?</div>
+    <div style="margin-top:12px;font-size:13px;color:var(--green);font-weight:600">Answer: Yes — 13–15% higher in-sample, 15% fewer OOS violations, and the only model to pass the Christoffersen independence test.</div>
+  </div>
+
+  <div class="section-title"><h2>Portfolio Composition</h2><span class="badge badge-accent">assets</span></div>
+  <div class="card">
+    <div class="asset-cards">
+      <div class="asset-card" style="border-top:3px solid var(--accent)"><div class="asset-row"><span class="asset-ticker">SPY</span><span class="asset-weight" style="color:var(--accent)">30%</span></div><div class="asset-label">US Equities</div></div>
+      <div class="asset-card" style="border-top:3px solid var(--teal)"><div class="asset-row"><span class="asset-ticker">TLT</span><span class="asset-weight" style="color:var(--teal)">25%</span></div><div class="asset-label">Long Treasuries</div></div>
+      <div class="asset-card" style="border-top:3px solid var(--green)"><div class="asset-row"><span class="asset-ticker">EFA</span><span class="asset-weight" style="color:var(--green)">20%</span></div><div class="asset-label">Intl Developed</div></div>
+      <div class="asset-card" style="border-top:3px solid var(--amber)"><div class="asset-row"><span class="asset-ticker">GSG</span><span class="asset-weight" style="color:var(--amber)">15%</span></div><div class="asset-label">Commodities</div></div>
+      <div class="asset-card" style="border-top:3px solid var(--coral)"><div class="asset-row"><span class="asset-ticker">HYG</span><span class="asset-weight" style="color:var(--coral)">10%</span></div><div class="asset-label">High Yield Credit</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ IN-SAMPLE TAB ═══ -->
+<div id="panel-insample" class="panel">
+
+  <div class="section-title"><h2>Risk Metric Comparison</h2><span class="badge badge-accent">in-sample · 21-day horizon</span></div>
+  <div class="flex" style="margin-bottom:28px">
+    <div class="stat-box bl-green"><div class="label">Mean P&L</div><div class="value">$1.42</div></div>
+    <div class="stat-box bl-muted"><div class="label">P&L Std Dev</div><div class="value">$3.26</div></div>
+    <div class="stat-box bl-accent"><div class="label">Simulations</div><div class="value">10,000</div><div class="sub" style="color:var(--accent)">21-day paths</div></div>
+    <div class="stat-box bl-purple"><div class="label">In-Sample Days</div><div class="value">3,204</div><div class="sub" style="color:var(--purple)">2005–2019</div></div>
+  </div>
+
+  <div class="card">
+    <div class="chart-title">VaR &amp; CVaR: Copula vs. Independent ($)</div>
+    <div class="chart-wrap"><canvas id="chart-risk" height="280"></canvas></div>
+    <div class="chart-legend">
+      <div class="chart-legend-item"><div class="chart-legend-swatch" style="background:var(--accent)"></div>Copula</div>
+      <div class="chart-legend-item"><div class="chart-legend-swatch" style="background:var(--coral)"></div>Independent</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="chart-title">Detailed Comparison</div>
+    <table>
+      <thead><tr><th>Metric</th><th>Copula</th><th>Independent</th><th>Δ ($)</th><th>Δ (%)</th></tr></thead>
+      <tbody>
+        <tr><td>95% VaR</td><td class="text-right mono" style="color:var(--accent)">$3.81</td><td class="text-right mono" style="color:var(--coral)">$3.37</td><td class="text-right mono" style="color:var(--amber)">+$0.45</td><td class="text-right mono" style="color:var(--amber)">+13.1%</td></tr>
+        <tr><td>95% CVaR</td><td class="text-right mono" style="color:var(--accent)">$5.09</td><td class="text-right mono" style="color:var(--coral)">$4.45</td><td class="text-right mono" style="color:var(--amber)">+$0.64</td><td class="text-right mono" style="color:var(--amber)">+14.4%</td></tr>
+        <tr><td>99% VaR</td><td class="text-right mono" style="color:var(--accent)">$5.88</td><td class="text-right mono" style="color:var(--coral)">$5.14</td><td class="text-right mono" style="color:var(--amber)">+$0.74</td><td class="text-right mono" style="color:var(--amber)">+14.4%</td></tr>
+        <tr><td>99% CVaR</td><td class="text-right mono" style="color:var(--accent)">$6.83</td><td class="text-right mono" style="color:var(--coral)">$5.94</td><td class="text-right mono" style="color:var(--amber)">+$0.89</td><td class="text-right mono" style="color:var(--amber)">+15.0%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-title"><h2>Copula Correlation Matrix</h2><span class="badge badge-teal">dependence</span></div>
+  <div class="card">
+    <div class="heatmap-wrap">
+      <div class="heatmap-grid" id="heatmap"></div>
+      <div class="heatmap-notes">
+        <div class="note"><span style="color:var(--green);font-weight:700">SPY–EFA: ρ = 0.86</span> — strong equity co-movement, the largest source of portfolio tail risk.</div>
+        <div class="note"><span style="color:var(--red);font-weight:700">SPY–TLT: ρ = −0.41</span> — flight-to-quality hedge, the key diversification benefit.</div>
+        <div class="note"><span style="color:var(--green);font-weight:700">SPY–HYG: ρ = 0.65</span> — credit spreads widen when equities fall.</div>
+        <div class="note"><span style="color:var(--muted);font-weight:700">GSG: ρ = 0.37–0.42</span> — moderate equity linkage, partial diversifier.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ BACKTEST TAB ═══ -->
+<div id="panel-backtest" class="panel">
+
+  <div class="section-title"><h2>Backtesting Results</h2><span class="badge badge-red">out-of-sample · 2020–2023</span></div>
+  <div class="flex" style="margin-bottom:28px">
+    <div class="stat-box bl-accent"><div class="label">Copula Violations</div><div class="value">132</div><div class="sub" style="color:var(--accent)">13.1% rate</div></div>
+    <div class="stat-box bl-red"><div class="label">Independent Violations</div><div class="value">155</div><div class="sub" style="color:var(--coral)">15.4% rate</div></div>
+    <div class="stat-box bl-muted"><div class="label">Nominal Rate</div><div class="value">5.0%</div><div class="sub" style="color:var(--muted)">Target</div></div>
+    <div class="stat-box bl-green"><div class="label">Copula Advantage</div><div class="value">−23</div><div class="sub" style="color:var(--green)">15% fewer breaches</div></div>
+  </div>
+
+  <div class="card">
+    <div class="chart-title">Formal Statistical Tests</div>
+    <table>
+      <thead><tr><th>Test</th><th>Copula LR</th><th>p-value</th><th>Result</th><th>Indep. LR</th><th>p-value</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Kupiec UC</td>
+          <td class="text-center mono">98.50</td><td class="text-center mono" style="font-size:12px">&lt; 0.0001</td>
+          <td class="text-center"><span class="decision-badge decision-reject">REJECT</span></td>
+          <td class="text-center mono">151.39</td><td class="text-center mono" style="font-size:12px">&lt; 0.0001</td>
+          <td class="text-center"><span class="decision-badge decision-reject">REJECT</span></td>
+        </tr>
+        <tr class="row-highlight">
+          <td>Christoffersen Ind.</td>
+          <td class="text-center mono">3.13</td><td class="text-center mono" style="font-size:12px">0.077</td>
+          <td class="text-center"><span class="decision-badge decision-pass">PASS</span></td>
+          <td class="text-center mono">5.50</td><td class="text-center mono" style="font-size:12px">0.019</td>
+          <td class="text-center"><span class="decision-badge decision-reject">REJECT</span></td>
+        </tr>
+        <tr>
+          <td>Joint</td>
+          <td class="text-center mono">101.63</td><td class="text-center mono" style="font-size:12px">&lt; 0.0001</td>
+          <td class="text-center"><span class="decision-badge decision-reject">REJECT</span></td>
+          <td class="text-center mono">156.90</td><td class="text-center mono" style="font-size:12px">&lt; 0.0001</td>
+          <td class="text-center"><span class="decision-badge decision-reject">REJECT</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout callout-teal">
+    <div class="callout-label" style="color:var(--teal)">Key Finding — Christoffersen Independence Test</div>
+    <div class="callout-body">The copula model <strong>passes</strong> (LR = 3.13, p = 0.077) while the independent model <strong>fails</strong> (LR = 5.50, p = 0.019). Violations under the independent model cluster during consecutive loss days. The copula absorbs the cross-asset dependence that causes this clustering, producing approximately random violations.</div>
+  </div>
+
+  <div class="section-title"><h2>Violation Rates by Regime</h2><span class="badge badge-amber">regimes</span></div>
+  <div class="card">
+    <div class="chart-wrap"><canvas id="chart-regime" height="260"></canvas></div>
+    <div class="chart-legend">
+      <div class="chart-legend-item"><div class="chart-legend-swatch" style="background:var(--accent)"></div>Copula</div>
+      <div class="chart-legend-item"><div class="chart-legend-swatch" style="background:var(--coral)"></div>Independent</div>
+      <div class="chart-legend-item"><div class="chart-legend-swatch" style="background:var(--amber);opacity:0.5"></div>5% Nominal</div>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="card regime-card bt-red"><div class="regime-label" style="color:var(--red)">COVID (Feb–Apr 2020)</div><div class="regime-body">Both models: 21/62 violations (33.9%). A synchronous, unprecedented dislocation exceeded both models' fixed-parameter estimates equally.</div></div>
+    <div class="card regime-card bt-amber"><div class="regime-label" style="color:var(--amber)">2022 Rate Hikes</div><div class="regime-body">Copula: 22.7% vs. Independent: 27.5%. The copula's higher average VaR ($0.899 vs $0.783) provided a broader buffer against correlated equity/credit drawdowns.</div></div>
+    <div class="card regime-card bt-green"><div class="regime-label" style="color:var(--green)">Why Both Fail UC</div><div class="regime-body">Fixed-parameter estimation, COVID as a no-precedent event, and the 2022 SPY/TLT correlation flip from negative to positive.</div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ STRATEGY TAB ═══ -->
+<div id="panel-strategy" class="panel">
+
+  <div class="section-title"><h2>CVaR-Based Trading Strategy</h2><span class="badge badge-accent">out-of-sample · 2020–2023</span></div>
+
+  <!-- Signal description callout -->
+  <div class="callout callout-amber" style="margin-bottom:24px">
+    <div class="callout-label" style="color:var(--amber)">Signal Design</div>
+    <div class="callout-body">
+      The copula pipeline produces a natural trading signal: the <strong>spread between copula VaR and independent VaR</strong>, both as % of portfolio value. When the copula estimates substantially more risk than the independent model relative to recent history, cross-asset dependence is intensifying — go defensive.<br><br>
+      <strong>Rule:</strong> Compute a rolling 63-day z-score of the VaR spread. When z &gt; 1.0 (yesterday's signal), switch to defensive weights. Otherwise, hold base weights. No look-ahead bias — the signal is lagged by one day.
+    </div>
+  </div>
+
+  <!-- Key stats -->
+  <div class="flex" style="margin-bottom:28px">
+    <div class="stat-box bl-accent"><div class="label">Strategy Return</div><div class="value">8.75%</div><div class="sub" style="color:var(--accent)">Cumulative (4 years)</div></div>
+    <div class="stat-box bl-muted"><div class="label">Benchmark Return</div><div class="value">12.64%</div><div class="sub" style="color:var(--muted)">Static buy-and-hold</div></div>
+    <div class="stat-box bl-red"><div class="label">Underperformance</div><div class="value">−3.90%</div><div class="sub" style="color:var(--red)">Cumulative gap</div></div>
+    <div class="stat-box bl-teal"><div class="label">Days Defensive</div><div class="value">120</div><div class="sub" style="color:var(--teal)">11.9% of trading days</div></div>
+  </div>
+
+  <!-- Allocation table -->
+  <div class="section-title"><h2>Weight Allocations</h2><span class="badge badge-teal">base vs defensive</span></div>
+  <div class="card" style="margin-bottom:24px">
+    <table>
+      <thead><tr><th>Mode</th><th>SPY</th><th>TLT</th><th>EFA</th><th>GSG</th><th>HYG</th></tr></thead>
+      <tbody>
+        <tr><td>Base</td><td class="text-center mono">30%</td><td class="text-center mono">25%</td><td class="text-center mono">20%</td><td class="text-center mono">15%</td><td class="text-center mono">10%</td></tr>
+        <tr class="row-highlight"><td>Defensive</td><td class="text-center mono" style="color:var(--red)">20%</td><td class="text-center mono" style="color:var(--green)">49.5%</td><td class="text-center mono" style="color:var(--red)">7.5%</td><td class="text-center mono">15%</td><td class="text-center mono" style="color:var(--red)">8%</td></tr>
+        <tr><td style="color:var(--muted);font-size:12px">Δ Shift</td><td class="text-center mono" style="color:var(--muted);font-size:12px">−10%</td><td class="text-center mono" style="color:var(--muted);font-size:12px">+24.5%</td><td class="text-center mono" style="color:var(--muted);font-size:12px">−12.5%</td><td class="text-center mono" style="color:var(--muted);font-size:12px">0%</td><td class="text-center mono" style="color:var(--muted);font-size:12px">−2%</td></tr>
+      </tbody>
+    </table>
+    <div style="font-size:12px;color:var(--muted);margin-top:12px;line-height:1.6">Defensive mode reduces equity exposure (SPY −10%, EFA −12.5%) and reallocates heavily into Treasuries (TLT +24.5%), with a slight reduction in credit (HYG −2%). GSG remains unchanged.</div>
+  </div>
+
+  <!-- Signal stats -->
+  <div class="section-title"><h2>Signal Characteristics</h2><span class="badge badge-purple">var spread z-score</span></div>
+  <div class="card" style="margin-bottom:24px">
+    <div class="grid-2">
+      <div class="config-row"><span class="ck">VaR Spread Mean</span><span class="cv">0.1135%</span></div>
+      <div class="config-row"><span class="ck">VaR Spread Std</span><span class="cv">0.0159%</span></div>
+      <div class="config-row"><span class="ck">Spread Min</span><span class="cv">0.0737%</span></div>
+      <div class="config-row"><span class="ck">Spread Max</span><span class="cv">0.1592%</span></div>
+      <div class="config-row"><span class="ck">Z-Score Range</span><span class="cv">−3.38 – 3.02</span></div>
+      <div class="config-row"><span class="ck">Z &gt; 1.0 Days</span><span class="cv">120 / 1,006 (11.9%)</span></div>
+      <div class="config-row"><span class="ck">Lookback Window</span><span class="cv">63 days (~1 quarter)</span></div>
+      <div class="config-row"><span class="ck">Warm-up (no signal)</span><span class="cv">63 days</span></div>
+    </div>
+  </div>
+
+  <!-- Performance comparison -->
+  <div class="section-title"><h2>Performance Comparison</h2><span class="badge badge-red">strategy vs benchmark</span></div>
+  <div class="card" style="margin-bottom:24px">
+    <div class="chart-title">Key Metrics: CVaR Strategy vs. Static Benchmark</div>
+    <div class="chart-wrap"><canvas id="chart-strategy" height="300"></canvas></div>
+    <div class="chart-legend">
+      <div class="chart-legend-item"><div class="chart-legend-swatch" style="background:var(--accent)"></div>CVaR Strategy</div>
+      <div class="chart-legend-item"><div class="chart-legend-swatch" style="background:var(--coral)"></div>Static Benchmark</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:24px">
+    <div class="chart-title">Full Performance Table</div>
+    <table>
+      <thead><tr><th>Metric</th><th>CVaR Strategy</th><th>Static Benchmark</th><th>Difference</th></tr></thead>
+      <tbody>
+        <tr><td>Cumulative Return</td><td class="text-right mono" style="color:var(--accent)">8.75%</td><td class="text-right mono" style="color:var(--coral)">12.64%</td><td class="text-right mono" style="color:var(--red)">−3.90%</td></tr>
+        <tr><td>Annualized Return</td><td class="text-right mono" style="color:var(--accent)">2.12%</td><td class="text-right mono" style="color:var(--coral)">3.03%</td><td class="text-right mono" style="color:var(--red)">−0.90%</td></tr>
+        <tr><td>Annualized Vol</td><td class="text-right mono" style="color:var(--accent)">13.77%</td><td class="text-right mono" style="color:var(--coral)">13.78%</td><td class="text-right mono" style="color:var(--muted)">−0.01%</td></tr>
+        <tr><td>Sharpe Ratio (rf=4%)</td><td class="text-right mono" style="color:var(--accent)">−0.136</td><td class="text-right mono" style="color:var(--coral)">−0.071</td><td class="text-right mono" style="color:var(--red)">−0.066</td></tr>
+        <tr><td>Sortino Ratio</td><td class="text-right mono" style="color:var(--accent)">−0.123</td><td class="text-right mono" style="color:var(--coral)">−0.064</td><td class="text-right mono" style="color:var(--red)">−0.059</td></tr>
+        <tr><td>Max Drawdown</td><td class="text-right mono" style="color:var(--accent)">−24.36%</td><td class="text-right mono" style="color:var(--coral)">−24.36%</td><td class="text-right mono" style="color:var(--muted)">0.00%</td></tr>
+        <tr><td>Calmar Ratio</td><td class="text-right mono" style="color:var(--accent)">0.087</td><td class="text-right mono" style="color:var(--coral)">0.124</td><td class="text-right mono" style="color:var(--red)">−0.037</td></tr>
+        <tr><td>Realized 95% VaR (daily)</td><td class="text-right mono" style="color:var(--accent)">0.0127</td><td class="text-right mono" style="color:var(--coral)">0.0125</td><td class="text-right mono" style="color:var(--muted)">+0.0002</td></tr>
+        <tr><td>Realized 95% CVaR (daily)</td><td class="text-right mono" style="color:var(--accent)">0.0212</td><td class="text-right mono" style="color:var(--coral)">0.0211</td><td class="text-right mono" style="color:var(--muted)">+0.0001</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Why it underperforms callout -->
+  <div class="callout callout-teal" style="margin-bottom:24px">
+    <div class="callout-label" style="color:var(--teal)">Why the Strategy Underperforms — The 2022 Correlation Flip</div>
+    <div class="callout-body">
+      The defensive allocation shifts heavily into TLT, assuming negative SPY/TLT correlation (flight-to-quality). During the 2022 rate hike cycle, this correlation <strong>flipped positive</strong> — equities and bonds fell together. The defensive allocation amplified losses instead of hedging them. This is the <strong>same structural limitation</strong> that caused the copula's unconditional coverage failure in backtesting: the Gaussian copula cannot adapt to correlation regime shifts with fixed parameters.
+    </div>
+  </div>
+
+  <!-- Strengths and Weaknesses -->
+  <div class="grid-3" style="margin-bottom:24px">
+    <div class="card regime-card bt-green">
+      <div class="regime-label" style="color:var(--green)">Strengths</div>
+      <div class="regime-body">
+        <div style="margin-bottom:6px">• Signal is <strong>uniquely copula-driven</strong> — measures additional tail risk from cross-asset dependence</div>
+        <div style="margin-bottom:6px">• No look-ahead bias: 1-day lagged signal, rolling z-score uses only past data</div>
+        <div style="margin-bottom:6px">• Selective: only 11.9% of days trigger defensive mode</div>
+        <div>• Realized tail risk nearly identical (CVaR 0.0212 vs 0.0211)</div>
+      </div>
+    </div>
+    <div class="card regime-card bt-red">
+      <div class="regime-label" style="color:var(--red)">Weaknesses</div>
+      <div class="regime-body">
+        <div style="margin-bottom:6px">• Binary switching — no gradual transition between allocations</div>
+        <div style="margin-bottom:6px">• Defensive allocation assumes negative SPY/TLT correlation — broke in 2022</div>
+        <div style="margin-bottom:6px">• Transaction costs not modeled</div>
+        <div>• Fixed ARIMA/GARCH/copula parameters throughout the backtest</div>
+      </div>
+    </div>
+    <div class="card regime-card bt-amber">
+      <div class="regime-label" style="color:var(--amber)">Framing for the Paper</div>
+      <div class="regime-body">
+        <div style="margin-bottom:6px">• Present as a <strong>proof-of-concept</strong> that the copula signal has practical value</div>
+        <div style="margin-bottom:6px">• The underperformance is an <strong>honest result</strong> that strengthens the paper</div>
+        <div style="margin-bottom:6px">• The 2022 failure ties directly to the copula limitation (static correlation)</div>
+        <div>• Satisfies the template's Part (c) — Portfolio Trading Strategy requirement</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Extensions -->
+  <div class="section-title"><h2>Strategy Extensions</h2><span class="badge badge-purple">future work</span></div>
+  <div class="card">
+    <div class="limit-item"><div class="limit-bar" style="background:var(--green)"></div><div><div class="limit-title">Regime-Conditional Defensive Allocation</div><div class="limit-desc">Use short-duration Treasuries or cash when rate-driven stress is detected; long-duration TLT only during equity-driven flight-to-quality episodes.</div></div></div>
+    <div class="limit-item"><div class="limit-bar" style="background:var(--teal)"></div><div><div class="limit-title">Gradual Weight Interpolation</div><div class="limit-desc">Instead of binary switching, interpolate weights based on the z-score magnitude for smoother transitions and reduced turnover.</div></div></div>
+    <div class="limit-item"><div class="limit-bar" style="background:var(--accent)"></div><div><div class="limit-title">Rolling Re-estimation</div><div class="limit-desc">Update ARIMA/GARCH/copula parameters on a rolling or expanding window to adapt to changing market dynamics.</div></div></div>
+    <div class="limit-item"><div class="limit-bar" style="background:var(--amber)"></div><div><div class="limit-title">Transaction Cost Modeling</div><div class="limit-desc">Include realistic bid-ask spreads and commissions, which would penalize the 120 regime switches during the backtest period.</div></div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ MODEL TAB ═══ -->
+<div id="panel-model" class="panel">
+
+  <div class="section-title"><h2>ARIMA-GARCH Estimation Results</h2><span class="badge badge-purple">parameters</span></div>
+  <div class="card">
+    <table>
+      <thead><tr><th>Ticker</th><th>ARIMA Order</th><th>μ (daily)</th><th>σ (daily)</th><th>Weight</th></tr></thead>
+      <tbody>
+        <tr><td class="mono" style="color:var(--accent);font-weight:700">SPY</td><td class="text-center mono">(2,0,0)</td><td class="text-center mono">0.000625</td><td class="text-center mono">0.005206</td><td class="text-center mono">30%</td></tr>
+        <tr><td class="mono" style="color:var(--teal);font-weight:700">TLT</td><td class="text-center mono">(2,0,2)</td><td class="text-center mono">0.001244</td><td class="text-center mono">0.007664</td><td class="text-center mono">25%</td></tr>
+        <tr><td class="mono" style="color:var(--green);font-weight:700">EFA</td><td class="text-center mono">(0,0,2)</td><td class="text-center mono">−0.000111</td><td class="text-center mono">0.005834</td><td class="text-center mono">20%</td></tr>
+        <tr><td class="mono" style="color:var(--amber);font-weight:700">GSG</td><td class="text-center mono">(1,0,2)</td><td class="text-center mono">0.000651</td><td class="text-center mono">0.008879</td><td class="text-center mono">15%</td></tr>
+        <tr><td class="mono" style="color:var(--coral);font-weight:700">HYG</td><td class="text-center mono">(3,0,3)</td><td class="text-center mono">0.000322</td><td class="text-center mono">0.001896</td><td class="text-center mono">10%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-title"><h2>Simulation Configuration</h2><span class="badge badge-accent">config</span></div>
+  <div class="card">
+    <div class="grid-2">
+      <div class="config-row"><span class="ck">In-Sample Period</span><span class="cv">2005–2019</span></div>
+      <div class="config-row"><span class="ck">Out-of-Sample</span><span class="cv">2020–2023</span></div>
+      <div class="config-row"><span class="ck">MC Paths</span><span class="cv">10,000</span></div>
+      <div class="config-row"><span class="ck">Horizon</span><span class="cv">21 trading days</span></div>
+      <div class="config-row"><span class="ck">Confidence Level</span><span class="cv">95% / 99%</span></div>
+      <div class="config-row"><span class="ck">Copula Family</span><span class="cv">Gaussian</span></div>
+      <div class="config-row"><span class="ck">GARCH Spec</span><span class="cv">GARCH(1,1), Normal</span></div>
+      <div class="config-row"><span class="ck">Backtest VaR</span><span class="cv">1-day, 95%</span></div>
+    </div>
+  </div>
+
+  <div class="section-title"><h2>Known Limitations &amp; Extensions</h2><span class="badge badge-amber">extensions</span></div>
+  <div class="card">
+    <div class="limit-item"><div class="limit-bar" style="background:var(--red)"></div><div><div class="limit-title">Symmetric Tail Dependence</div><div class="limit-desc">Gaussian copula treats upper and lower tail dependence equally. A Student-t or Clayton copula would better capture the asymmetric crash correlation observed in practice.</div></div></div>
+    <div class="limit-item"><div class="limit-bar" style="background:var(--amber)"></div><div><div class="limit-title">Static Correlation</div><div class="limit-desc">Copula parameters fixed on 2005–2019 cannot adapt to the 2022 SPY/TLT correlation sign reversal. A DCC-copula with rolling re-estimation is the natural fix.</div></div></div>
+    <div class="limit-item"><div class="limit-bar" style="background:var(--purple)"></div><div><div class="limit-title">Gaussian GARCH Innovations</div><div class="limit-desc">QQ plots show residual fat tails beyond what Normal GARCH captures. Student-t GARCH would improve marginal tail fit.</div></div></div>
+    <div class="limit-item"><div class="limit-bar" style="background:var(--muted)"></div><div><div class="limit-title">Fixed Portfolio Weights</div><div class="limit-desc">The 30/25/20/15/10 allocation is held constant — no optimization or rebalancing is performed.</div></div></div>
+  </div>
+</div>
+
+<!-- ═══ FOOTER ═══ -->
+<div class="footer">
+  <span>QPM Group Project — Northeastern University — 2025</span>
+  <span>SPY · TLT · EFA · GSG · HYG</span>
+</div>
+
+</div><!-- /content -->
+
+<script>
+// ─── TOOLTIP ELEMENT ───
+const tooltip = document.createElement('div');
+tooltip.style.cssText = 'position:fixed;pointer-events:none;z-index:9999;background:#222d42;border:1px solid #2a3550;border-radius:8px;padding:10px 14px;font-size:12px;color:#e2e8f0;font-family:DM Sans,sans-serif;opacity:0;transition:opacity 0.15s;box-shadow:0 8px 24px rgba(0,0,0,0.4);max-width:220px';
+document.body.appendChild(tooltip);
+
+function showTooltip(x, y, html) {
+  tooltip.innerHTML = html;
+  tooltip.style.opacity = '1';
+  // position: offset from cursor, keep on screen
+  let tx = x + 14, ty = y - 10;
+  const tw = tooltip.offsetWidth, th = tooltip.offsetHeight;
+  if (tx + tw > window.innerWidth - 10) tx = x - tw - 14;
+  if (ty + th > window.innerHeight - 10) ty = y - th - 10;
+  if (ty < 10) ty = 10;
+  tooltip.style.left = tx + 'px';
+  tooltip.style.top = ty + 'px';
+}
+
+function hideTooltip() { tooltip.style.opacity = '0'; }
+
+// ─── TAB SWITCHING ───
+function switchTab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (id === 'insample') setTimeout(drawRiskChart, 50);
+  if (id === 'backtest') setTimeout(drawRegimeChart, 50);
+  if (id === 'strategy') setTimeout(drawStrategyChart, 50);
+}
+
+// ─── HEATMAP ───
+(function buildHeatmap() {
+  const tickers = ['SPY','TLT','EFA','GSG','HYG'];
+  const corr = [
+    [1.000,-0.413,0.857,0.367,0.649],
+    [-0.413,1.000,-0.353,-0.234,-0.214],
+    [0.857,-0.353,1.000,0.415,0.617],
+    [0.367,-0.234,0.415,1.000,0.367],
+    [0.649,-0.214,0.617,0.367,1.000]
+  ];
+  function cellBg(v) {
+    if (v === 1) return 'rgba(108,143,255,0.25)';
+    if (v > 0.6) return 'rgba(74,222,128,0.5)';
+    if (v > 0.3) return 'rgba(74,222,128,0.25)';
+    if (v > 0) return 'rgba(74,222,128,0.13)';
+    if (v > -0.3) return 'rgba(248,113,113,0.13)';
+    if (v > -0.5) return 'rgba(248,113,113,0.25)';
+    return 'rgba(248,113,113,0.5)';
+  }
+  const container = document.getElementById('heatmap');
+  let colRow = '<div class="hm-col-labels">';
+  tickers.forEach(t => { colRow += '<div class="hm-col-label">' + t + '</div>'; });
+  colRow += '</div>';
+  container.innerHTML = colRow;
+  corr.forEach((row, i) => {
+    let html = '<div class="hm-row"><div class="hm-label">' + tickers[i] + '</div>';
+    row.forEach((v, j) => {
+      html += '<div class="hm-cell" style="background:' + cellBg(v) + ';cursor:default;transition:transform 0.1s,box-shadow 0.1s" '
+        + 'onmouseenter="this.style.transform=\'scale(1.1)\';this.style.boxShadow=\'0 0 12px rgba(108,143,255,0.3)\';showTooltip(event.clientX,event.clientY,\''
+        + '<div style=font-weight:700;margin-bottom:4px>' + tickers[i] + ' — ' + tickers[j] + '</div>'
+        + '<div style=color:' + (v >= 0 ? '#4ade80' : '#f87171') + '>ρ = ' + v.toFixed(3) + '</div>'
+        + '\')" '
+        + 'onmouseleave="this.style.transform=\'scale(1)\';this.style.boxShadow=\'none\';hideTooltip()" '
+        + 'onmousemove="showTooltip(event.clientX,event.clientY,tooltip.innerHTML)"'
+        + '>' + v.toFixed(2) + '</div>';
+    });
+    html += '</div>';
+    container.innerHTML += html;
+  });
+})();
+
+// ─── INTERACTIVE BAR CHART ───
+// Stores bar hit-boxes per canvas for mouse detection
+const chartState = {};
+
+function drawBarChart(canvasId, labels, datasets, opts = {}) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const W = rect.width;
+  const H = parseInt(canvas.getAttribute('height')) || 280;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  ctx.scale(dpr, dpr);
+
+  const pad = { top: 20, right: 20, bottom: 44, left: 54 };
+  const cw = W - pad.left - pad.right;
+  const ch = H - pad.top - pad.bottom;
+
+  let maxVal = 0;
+  datasets.forEach(ds => ds.data.forEach(v => { if (v > maxVal) maxVal = v; }));
+  maxVal = Math.ceil(maxVal * 1.15);
+
+  const n = labels.length;
+  const groupW = cw / n;
+  const barW = Math.min(groupW * 0.3, 38);
+  const barGap = 6;
+  const dsNames = opts.dsNames || ['Copula', 'Independent'];
+
+  // Store bar rectangles for hit testing
+  const bars = [];
+
+  function render(hoverGroupIdx) {
+    ctx.clearRect(0, 0, W, H);
+
+    // grid lines + y-axis labels
+    ctx.strokeStyle = '#2a3550';
+    ctx.lineWidth = 0.5;
+    const ticks = 5;
+    ctx.font = '11px JetBrains Mono, monospace';
+    ctx.fillStyle = '#8896b3';
+    ctx.textAlign = 'right';
+    for (let i = 0; i <= ticks; i++) {
+      const y = pad.top + ch - (ch * i / ticks);
+      const val = (maxVal * i / ticks);
+      ctx.beginPath(); ctx.setLineDash([4, 4]);
+      ctx.moveTo(pad.left, y); ctx.lineTo(W - pad.right, y); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillText(opts.yUnit === '%' ? val.toFixed(0) + '%' : '$' + val.toFixed(1), pad.left - 8, y + 4);
+    }
+
+    // reference line
+    if (opts.refLine != null) {
+      const ry = pad.top + ch - (ch * opts.refLine / maxVal);
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.5; ctx.setLineDash([8, 4]);
+      ctx.beginPath(); ctx.moveTo(pad.left, ry); ctx.lineTo(W - pad.right, ry); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#fbbf24'; ctx.textAlign = 'left'; ctx.font = '10px DM Sans, sans-serif';
+      ctx.fillText('5% Nominal', W - pad.right - 76, ry - 6);
+    }
+
+    // hover highlight column
+    if (hoverGroupIdx >= 0) {
+      const gx = pad.left + groupW * hoverGroupIdx;
+      ctx.fillStyle = 'rgba(108,143,255,0.04)';
+      ctx.fillRect(gx, pad.top, groupW, ch);
+    }
+
+    bars.length = 0;
+
+    // draw bars
+    labels.forEach((label, i) => {
+      const cx = pad.left + groupW * i + groupW / 2;
+      const isHovered = (i === hoverGroupIdx);
+
+      datasets.forEach((ds, di) => {
+        const x = cx + (di - datasets.length / 2) * (barW + barGap) + barGap / 2;
+        const h = (ds.data[i] / maxVal) * ch;
+        const y = pad.top + ch - h;
+        const alpha = (hoverGroupIdx >= 0 && !isHovered) ? 0.35 : 1.0;
+
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = ds.color;
+        const r = 4;
+        ctx.beginPath();
+        ctx.moveTo(x, y + r);
+        ctx.arcTo(x, y, x + r, y, r);
+        ctx.arcTo(x + barW, y, x + barW, y + r, r);
+        ctx.lineTo(x + barW, pad.top + ch);
+        ctx.lineTo(x, pad.top + ch);
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = 1.0;
+
+        bars.push({ x, y, w: barW, h, groupIdx: i, dsIdx: di, value: ds.data[i], label, color: ds.color, dsName: dsNames[di] });
+      });
+
+      // x-axis label
+      ctx.fillStyle = (hoverGroupIdx >= 0 && !isHovered) ? '#556080' : '#8896b3';
+      ctx.textAlign = 'center';
+      ctx.font = isHovered ? '600 11px DM Sans, sans-serif' : '11px DM Sans, sans-serif';
+      ctx.fillText(label, cx, H - pad.bottom + 22);
+    });
+  }
+
+  // Initial draw
+  render(-1);
+
+  // Store state
+  chartState[canvasId] = { bars, labels, datasets, opts, render, W, H, pad, groupW, maxVal, ch, dsNames };
+
+  // Set up mouse events (only once)
+  if (!canvas._hasListeners) {
+    canvas._hasListeners = true;
+    canvas.style.cursor = 'default';
+
+    canvas.addEventListener('mousemove', function(e) {
+      const st = chartState[canvasId];
+      if (!st) return;
+      const cr = canvas.getBoundingClientRect();
+      const mx = e.clientX - cr.left;
+      const my = e.clientY - cr.top;
+
+      // find which group the mouse is in
+      let groupIdx = -1;
+      if (my >= st.pad.top && my <= st.pad.top + st.ch && mx >= st.pad.left && mx <= st.W - st.pad.right) {
+        groupIdx = Math.floor((mx - st.pad.left) / st.groupW);
+        if (groupIdx >= st.labels.length) groupIdx = -1;
+      }
+
+      st.render(groupIdx);
+
+      if (groupIdx >= 0) {
+        canvas.style.cursor = 'pointer';
+        const unit = st.opts.yUnit === '%' ? '%' : '';
+        const prefix = st.opts.yUnit === '%' ? '' : '$';
+        let html = '<div style="font-weight:700;margin-bottom:6px">' + st.labels[groupIdx] + '</div>';
+        st.datasets.forEach((ds, di) => {
+          const val = ds.data[groupIdx];
+          html += '<div style="color:' + ds.color + ';margin-top:3px">'
+            + st.dsNames[di] + ': ' + prefix + val.toFixed(2) + unit + '</div>';
+        });
+        showTooltip(e.clientX, e.clientY, html);
+      } else {
+        canvas.style.cursor = 'default';
+        hideTooltip();
+      }
+    });
+
+    canvas.addEventListener('mouseleave', function() {
+      const st = chartState[canvasId];
+      if (st) st.render(-1);
+      hideTooltip();
+      canvas.style.cursor = 'default';
+    });
+  }
+}
+
+// ─── DRAW CHARTS ───
+function drawRiskChart() {
+  drawBarChart('chart-risk',
+    ['95% VaR', '95% CVaR', '99% VaR', '99% CVaR'],
+    [
+      { data: [3.81, 5.09, 5.88, 6.83], color: '#6c8fff' },
+      { data: [3.37, 4.45, 5.14, 5.94], color: '#fb7185' },
+    ],
+    { dsNames: ['Copula', 'Independent'] }
+  );
+}
+
+function drawRegimeChart() {
+  drawBarChart('chart-regime',
+    ['COVID (Feb–Apr 2020)', '2021 (Calm)', '2022 Rate Hikes', 'Full Period'],
+    [
+      { data: [33.9, 5.2, 22.7, 13.1], color: '#6c8fff' },
+      { data: [33.9, 6.8, 27.5, 15.4], color: '#fb7185' },
+    ],
+    { yUnit: '%', refLine: 5, dsNames: ['Copula', 'Independent'] }
+  );
+}
+
+function drawStrategyChart() {
+  drawBarChart('chart-strategy',
+    ['Cum. Return', 'Ann. Return', 'Ann. Vol', 'Max DD'],
+    [
+      { data: [8.75, 2.12, 13.77, 24.36], color: '#6c8fff' },
+      { data: [12.64, 3.03, 13.78, 24.36], color: '#fb7185' },
+    ],
+    { yUnit: '%', dsNames: ['CVaR Strategy', 'Static Benchmark'] }
+  );
+}
+
+// Redraw on resize
+window.addEventListener('resize', () => {
+  if (document.getElementById('panel-insample').classList.contains('active')) drawRiskChart();
+  if (document.getElementById('panel-backtest').classList.contains('active')) drawRegimeChart();
+  if (document.getElementById('panel-strategy').classList.contains('active')) drawStrategyChart();
+});
+</script>
+</body>
+</html>
